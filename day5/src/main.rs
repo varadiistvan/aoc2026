@@ -18,6 +18,7 @@ fn main() {
     println!("Part 2: {}", part_2(FILE));
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum Button {
     Add(usize),
     Mult(usize),
@@ -76,14 +77,49 @@ impl Button {
     }
 }
 
-const PATT_ADD: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\d]").unwrap());
-const PATT_MULT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[*\d]").unwrap());
-const PATT_DIV: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[/\d+]").unwrap());
-const PATT_REPLACE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\d\->\d]").unwrap());
-const PATT_OCT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[oct]").unwrap());
-const PATT_BACKSPACE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[bksp]").unwrap());
+static PATT_ADD: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[\d+\]").unwrap());
+static PATT_MULT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[\*\d+\]").unwrap());
+static PATT_DIV: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[\/\d+\]").unwrap());
+static PATT_REPLACE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[\d+\->\d+\]").unwrap());
+static PATT_OCT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[oct\]").unwrap());
+static PATT_BACKSPACE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[bksp\]").unwrap());
+static PATT_NUM: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\d+").unwrap());
+
+fn parse(inp: &str) -> Vec<Button> {
+    let parts = inp.split(" ");
+    parts
+        .map(|part| {
+            if PATT_ADD.is_match(part) {
+                let num = PATT_NUM.find(part).unwrap().as_str().parse().unwrap();
+                Button::Add(num)
+            } else if PATT_MULT.is_match(part) {
+                let num = PATT_NUM.find(part).unwrap().as_str().parse().unwrap();
+                Button::Mult(num)
+            } else if PATT_DIV.is_match(part) {
+                let num = PATT_NUM.find(part).unwrap().as_str().parse().unwrap();
+                Button::Div(num)
+            } else if PATT_REPLACE.is_match(part) {
+                let mut matches = PATT_NUM.find_iter(part);
+                let num1 = matches.next().unwrap().as_str().parse().unwrap();
+                let num2 = matches.next().unwrap().as_str().parse().unwrap();
+                Button::Replace {
+                    from: num1,
+                    to: num2,
+                }
+            } else if PATT_OCT.is_match(part) {
+                Button::Oct
+            } else if PATT_BACKSPACE.is_match(part) {
+                Button::Backspace
+            } else {
+                unreachable!("{part:?} is cringe")
+            }
+        })
+        .collect()
+}
 
 fn part_1(file: &str) -> usize {
+    let buttons = parse(file);
+    println!("{buttons:?}");
     todo!()
 }
 
